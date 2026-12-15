@@ -34,6 +34,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: bridge-publish-build
+          matrix: ${{ toJSON(matrix) }}
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -71,6 +75,10 @@ jobs:
       - name: Build
         if: steps.check.outputs.published == 'false'
         working-directory: plugins/bridges/${{ matrix.bridge }}
+        # The publish step requires the package output from this invocation.
+        env:
+          STOOP_FULL: "1"
+        shell: stoop sh {0}
         run: |
           if [ -f tsconfig.json ]; then
             npx tsc -p tsconfig.json
@@ -82,6 +90,7 @@ jobs:
       # npm CLI 11.5.1+ (bundled with Node 24) detects the GitHub Actions
       # OIDC token and publishes via trusted publishing automatically when
       # no auth token is configured. Provenance is implied.
+      # Publishing is an external side effect and always runs directly.
       - name: Publish to npm
         if: steps.check.outputs.published == 'false'
         working-directory: plugins/bridges/${{ matrix.bridge }}
