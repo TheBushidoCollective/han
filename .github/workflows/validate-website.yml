@@ -20,6 +20,13 @@ jobs:
         with:
           fetch-depth: 0  # Full history needed for git contributor lookup
 
+      # Recording is unattested while the shared provider admits PR subjects:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: website-validation
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
@@ -35,14 +42,17 @@ jobs:
         working-directory: ./website
 
       - name: Run Biome format check
+        shell: stoop sh {0}
         run: ./node_modules/.bin/biome format --files-ignore-unknown=true .
         working-directory: ./website
 
       - name: Run Biome lint
+        shell: stoop sh {0}
         run: ./node_modules/.bin/biome lint --files-ignore-unknown=true .
         working-directory: ./website
 
       - name: TypeScript type check
+        shell: stoop sh {0}
         run: bun run tsc
         working-directory: ./website
 
@@ -50,6 +60,7 @@ jobs:
         run: bun install -g markdownlint-cli
 
       - name: Run markdownlint
+        shell: stoop sh {0}
         run: markdownlint "**/*.md" --config ../.markdownlint.json --ignore node_modules --ignore .next
         working-directory: ./website
 
@@ -57,5 +68,6 @@ jobs:
         run: cp .claude-plugin/marketplace.json website/public/marketplace.json
 
       - name: Build with Next.js
+        shell: stoop sh {0}
         run: bun run build
         working-directory: ./website
