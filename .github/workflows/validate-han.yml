@@ -27,6 +27,7 @@ on:
 
 jobs:
   windows-native-primitives:
+    # Stoop has no Windows release binary; these checks run directly.
     runs-on: windows-latest
     timeout-minutes: 75
     steps:
@@ -531,6 +532,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: han-validation
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -541,6 +548,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Build native coordinator
         working-directory: packages/han-rs
+        shell: stoop sh {0}
         run: cargo build --locked -p han-coordinator
 
       - name: Install dependencies
@@ -548,6 +556,7 @@ jobs:
         working-directory: ./packages/han
 
       - name: Run Biome lint
+        shell: stoop sh {0}
         run: ./node_modules/.bin/biome lint --files-ignore-unknown=true .
         working-directory: ./packages/han
 
@@ -570,18 +579,22 @@ jobs:
           EOF
 
       - name: TypeScript type check
+        shell: stoop sh {0}
         run: bun run tsc --noEmit
         working-directory: ./packages/han
 
       - name: Exercise supervisor PID ownership
+        shell: stoop sh {0}
         run: bun test test/coordinator-pid-claim.test.ts
         working-directory: ./packages/han
 
       - name: Run tests
+        shell: stoop sh {0}
         run: bun test --bail
         working-directory: ./packages/han
 
       - name: Generate coverage report
+        shell: stoop sh {0}
         run: timeout 120 bun test --coverage --coverage-reporter=lcov --coverage-dir=coverage
         working-directory: ./packages/han
 
@@ -605,6 +618,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: root-biome
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -612,6 +631,7 @@ jobs:
           node-version: "22"
 
       - name: Run root Biome check
+        shell: stoop sh {0}
         run: npx -y @biomejs/biome check --error-on-warnings .
 
   deploy-scripts:
@@ -638,11 +658,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: release-test-gate
 
       - name: Setup toolchain
         uses: ./.github/actions/setup-han-toolchain
 
       - name: Run release test gate
+        shell: stoop sh {0}
         run: ./.github/scripts/release-test-gate.sh
 
   pr-release-build:
