@@ -813,5 +813,5 @@ jobs:
 
       - name: Prove Legacy Containment
         # Windows runs directly because no Windows release binary is available.
-        shell: ${{ runner.os == 'Windows' && 'bash' || 'stoop sh {0}' }}
+        shell: ${{ matrix.os == 'windows-latest' && 'bash' || 'stoop sh {0}' }}
         run: bun packages/han/scripts/release-proof/prove-legacy-containment.ts

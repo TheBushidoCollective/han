@@ -101,12 +101,12 @@ jobs:
           bunx playwright install --with-deps chromium
 
       - name: 1. Prove Installer
-        shell: ${{ runner.os == 'Windows' && 'bash' || 'stoop sh {0}' }}
+        shell: ${{ matrix.os == 'windows-latest' && 'bash' || 'stoop sh {0}' }}
         run: |
           bun packages/han/scripts/release-proof/prove-installer.ts
 
       - name: 2. Prove Installed Coordinator
-        shell: ${{ runner.os == 'Windows' && 'bash' || 'stoop sh {0}' }}
+        shell: ${{ matrix.os == 'windows-latest' && 'bash' || 'stoop sh {0}' }}
         run: |
           if [[ "${{ matrix.os }}" == *windows* ]]; then
             bun packages/han/scripts/prove-installed-windows-coordinator.ts "artifacts/${{ matrix.binary_name }}" "artifacts/${{ matrix.coordinator_binary }}"
@@ -121,21 +121,21 @@ jobs:
           fi
 
       - name: 3. Prove Installed Hooks
-        shell: ${{ runner.os == 'Windows' && 'bash' || 'stoop sh {0}' }}
+        shell: ${{ matrix.os == 'windows-latest' && 'bash' || 'stoop sh {0}' }}
         env:
           HAN_INSTALLED_BIN: ${{ github.workspace }}/artifacts/${{ matrix.binary_name }}
         run: |
           bun packages/han/scripts/release-proof/prove-installed-hooks.ts
 
       - name: 4. Browser Transport against Installed Binary
-        shell: ${{ runner.os == 'Windows' && 'bash' || 'stoop sh {0}' }}
+        shell: ${{ matrix.os == 'windows-latest' && 'bash' || 'stoop sh {0}' }}
         run: |
           INSTALLED_CLI="${{ github.workspace }}/artifacts/${{ matrix.binary_name }}"
           INSTALLED_COORD="${{ github.workspace }}/artifacts/${{ matrix.coordinator_binary }}"
           cd packages/browse-client
           HAN_TRANSPORT_CLI="$INSTALLED_CLI" HAN_TRANSPORT_COORDINATOR="$INSTALLED_COORD" bunx playwright test --config playwright.transport.config.ts
       - name: 5. Prove Legacy Upgrade
-        shell: ${{ runner.os == 'Windows' && 'bash' || 'stoop sh {0}' }}
+        shell: ${{ matrix.os == 'windows-latest' && 'bash' || 'stoop sh {0}' }}
         env:
           HAN_INSTALLED_BIN: ${{ github.workspace }}/artifacts/${{ matrix.binary_name }}
         run: |
