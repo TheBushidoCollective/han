@@ -71,7 +71,9 @@ jobs:
           fi
 
       - name: Prove Kanban skill discovery in an isolated consumer
-        shell: stoop sh {0}
+        # The fixture symlinks a temp marketplace back into the checkout; under
+        # stoop it discovers zero skills instead of one. Keep this check running:
+        # https://github.com/jwaldrip/stoop/issues/429
         run: bun plugins/patterns/kanban/test/consumer.ts
 
       - name: Validate plugins

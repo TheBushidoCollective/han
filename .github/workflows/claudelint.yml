@@ -28,6 +28,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Recording is unattested while the shared provider admits PR subjects:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: claude-plugin-validation
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -37,6 +44,7 @@ jobs:
         run: npm install -g @anthropic-ai/claude-code
 
       - name: Validate marketplace
+        shell: stoop sh {0}
         run: |
           echo "::group::Validating root marketplace"
           if timeout 60 claude plugin validate .; then
@@ -48,6 +56,7 @@ jobs:
           echo "::endgroup::"
 
       - name: Validate all plugins
+        shell: stoop sh {0}
         run: |
           failed=0
           failed_dirs=""
