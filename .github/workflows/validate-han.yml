@@ -262,6 +262,13 @@ jobs:
         bun: ["1.2.23", "1.4.4"]
     steps:
       - uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: gateway-comparison
+          matrix: ${{ toJSON(matrix) }}
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ matrix.bun }}
@@ -285,7 +292,7 @@ jobs:
         working-directory: packages/han
         env:
           EXPECT_OLD_FAILURE: ${{ matrix.bun == '1.2.23' }}
-        shell: bash
+        shell: stoop sh {0}
         run: |
           set -o pipefail
           bun --version
@@ -310,6 +317,13 @@ jobs:
         mutation: [emptyPublication, unguardedPid, recursiveReclaim, ageSteal, staleRelease, probeFailure, exhaustion]
     steps:
       - uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: pid-mutations
+          matrix: ${{ toJSON(matrix) }}
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.4"
@@ -318,12 +332,14 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Build native coordinator
         working-directory: packages/han-rs
+        shell: stoop sh {0}
         run: cargo build --locked -p han-coordinator
       - name: Install dependencies
         working-directory: packages/han
         run: bun install --frozen-lockfile
       - name: Prove ownership guard rejects mutation
         working-directory: packages/han
+        shell: stoop sh {0}
         run: bun run scripts/prove-pid-claims.ts "${{ matrix.mutation }}"
 
   supervisor-integration:
@@ -331,6 +347,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: supervisor-integration
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.4"
@@ -339,12 +361,15 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Build coordinator
         working-directory: packages/han-rs
+        shell: stoop sh {0}
         run: cargo build --locked -p han-coordinator
       - name: Test coordinator
         working-directory: packages/han-rs
+        shell: stoop sh {0}
         run: cargo test --locked -p han-coordinator
       - name: Test indexer pagination
         working-directory: packages/han-rs
+        shell: stoop sh {0}
         run: cargo test --locked -p han-indexer test_read_page_unbounded_from_nonzero_offset
       - name: Install CLI dependencies
         working-directory: packages/han
@@ -364,22 +389,27 @@ jobs:
           EOF
       - name: Prove transport classification
         working-directory: packages/han
+        shell: stoop sh {0}
         run: bun run scripts/prove-transport-classification.ts
       - name: Prove transport classification with proxy environment
         working-directory: packages/han
         env:
           HTTPS_PROXY: "http://127.0.0.1:9"
+        shell: stoop sh {0}
         run: bun run scripts/prove-transport-classification.ts
       - name: Prove supervisor crash recovery and replacement isolation
         working-directory: packages/han
+        shell: stoop sh {0}
         run: bun run scripts/prove-supervisor.ts
       - name: Build feature-enabled startup barrier coordinator
         working-directory: packages/han-rs
+        shell: stoop sh {0}
         run: cargo build --locked -p han-coordinator --features proof-startup-barrier
       - name: Prove Linux fixed-port startup barrier
         working-directory: packages/han
         env:
           HAN_PROOF_BARRIER_ONLY: "1"
+        shell: stoop sh {0}
         run: bun run scripts/prove-supervisor.ts
 
   transport-classification-mutations:
@@ -642,13 +672,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: deploy-scripts
+
+      # Installing a system package is setup and must run before ShellCheck.
+      - name: Install ShellCheck if needed
+        run: which shellcheck || (sudo apt-get update && sudo apt-get install -y shellcheck)
 
       - name: Run ShellCheck
-        run: |
-          which shellcheck || (sudo apt-get update && sudo apt-get install -y shellcheck)
-          shellcheck deploy/scripts/backup.sh deploy/scripts/restore.sh
+        shell: stoop sh {0}
+        run: shellcheck deploy/scripts/backup.sh deploy/scripts/restore.sh
 
       - name: Run isolated backup and restore fixture tests
+        shell: stoop sh {0}
         run: bash deploy/scripts/test-backup-restore.sh
 
   release-test-gate:
