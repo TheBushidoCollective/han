@@ -31,10 +31,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Recording is unattested while the shared provider admits PR subjects:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: release-version
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - uses: biomejs/setup-biome@v2
         with:
           version: 2.3.7
-      - run: node --test .github/scripts/release-version.test.cjs
+      - shell: stoop sh {0}
+        run: node --test .github/scripts/release-version.test.cjs
