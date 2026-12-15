@@ -38,9 +38,20 @@ jobs:
 
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    # Exercise the just-built release artifacts on every invocation.
+    env:
+      STOOP_FULL: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Windows has no release binary; these jobs run directly there.
+      # Recording is unattested: https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        if: runner.os != 'Windows'
+        with:
+          scope: release-verification
+          matrix: ${{ toJSON(matrix) }}
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -90,12 +101,12 @@ jobs:
           bunx playwright install --with-deps chromium
 
       - name: 1. Prove Installer
-        shell: bash
+        shell: ${{ runner.os == 'Windows' && 'bash' || 'stoop sh {0}' }}
         run: |
           bun packages/han/scripts/release-proof/prove-installer.ts
 
       - name: 2. Prove Installed Coordinator
-        shell: bash
+        shell: ${{ runner.os == 'Windows' && 'bash' || 'stoop sh {0}' }}
         run: |
           if [[ "${{ matrix.os }}" == *windows* ]]; then
             bun packages/han/scripts/prove-installed-windows-coordinator.ts "artifacts/${{ matrix.binary_name }}" "artifacts/${{ matrix.coordinator_binary }}"
@@ -110,21 +121,21 @@ jobs:
           fi
 
       - name: 3. Prove Installed Hooks
-        shell: bash
+        shell: ${{ runner.os == 'Windows' && 'bash' || 'stoop sh {0}' }}
         env:
           HAN_INSTALLED_BIN: ${{ github.workspace }}/artifacts/${{ matrix.binary_name }}
         run: |
           bun packages/han/scripts/release-proof/prove-installed-hooks.ts
 
       - name: 4. Browser Transport against Installed Binary
-        shell: bash
+        shell: ${{ runner.os == 'Windows' && 'bash' || 'stoop sh {0}' }}
         run: |
           INSTALLED_CLI="${{ github.workspace }}/artifacts/${{ matrix.binary_name }}"
           INSTALLED_COORD="${{ github.workspace }}/artifacts/${{ matrix.coordinator_binary }}"
           cd packages/browse-client
           HAN_TRANSPORT_CLI="$INSTALLED_CLI" HAN_TRANSPORT_COORDINATOR="$INSTALLED_COORD" bunx playwright test --config playwright.transport.config.ts
       - name: 5. Prove Legacy Upgrade
-        shell: bash
+        shell: ${{ runner.os == 'Windows' && 'bash' || 'stoop sh {0}' }}
         env:
           HAN_INSTALLED_BIN: ${{ github.workspace }}/artifacts/${{ matrix.binary_name }}
         run: |

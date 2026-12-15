@@ -32,6 +32,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: website-deploy-build
 
       - name: Check installer contract for latest release
         id: contract-gate
@@ -66,6 +69,10 @@ jobs:
 
       - name: Build with Next.js
         if: steps.contract-gate.outputs.met == 'true'
+        # The deployment artifact must be built for this revision.
+        env:
+          STOOP_FULL: "1"
+        shell: stoop sh {0}
         run: bun run build
         working-directory: ./website
 

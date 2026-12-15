@@ -47,11 +47,21 @@ jobs:
             build_method: xwin
 
     runs-on: ${{ contains(matrix.target, 'aarch64-unknown-linux') && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    # These binaries are release artifacts, so each build must execute.
+    env:
+      STOOP_FULL: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref || github.ref }}
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: release-build
+          matrix: ${{ toJSON(matrix) }}
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -103,7 +113,7 @@ jobs:
       - name: Build han-coordinator (zigbuild for Linux)
         if: matrix.build_method == 'zigbuild'
         working-directory: ./packages/han-rs
-        shell: bash
+        shell: stoop sh {0}
         run: |
           cargo zigbuild --release --target ${{ matrix.target }} -p han-coordinator
           mkdir -p ../han/dist/binaries
@@ -113,7 +123,7 @@ jobs:
 
       - name: Build han-coordinator (zigbuild for Darwin via Docker)
         if: matrix.build_method == 'docker-zigbuild'
-        shell: bash
+        shell: stoop sh {0}
         run: |
           docker run --rm \
             -v ${{ github.workspace }}:/io \
@@ -128,7 +138,7 @@ jobs:
       - name: Build han-coordinator (xwin for Windows)
         if: matrix.build_method == 'xwin'
         working-directory: ./packages/han-rs
-        shell: bash
+        shell: stoop sh {0}
         run: |
           cargo xwin build --release --target ${{ matrix.target }} -p han-coordinator
           mkdir -p ../han/dist/binaries
@@ -137,13 +147,14 @@ jobs:
           ls -la ../han/dist/binaries/${{ matrix.coordinator_binary }}
 
       - name: Build browse-client dashboard
+        shell: stoop sh {0}
         run: |
           cd packages/browse-client
           bun install --frozen-lockfile
           bun run build
 
       - name: Build bun binary
-        shell: bash
+        shell: stoop sh {0}
         run: |
           cd packages/han
           bun install --frozen-lockfile
