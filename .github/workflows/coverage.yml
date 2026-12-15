@@ -16,6 +16,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Recording is unattested while the shared provider admits PR subjects:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: coverage
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
@@ -59,6 +66,7 @@ jobs:
       - name: Run han-rs tests with coverage
         id: han_rs_coverage
         working-directory: ./packages/han-rs
+        shell: stoop sh {0}
         run: |
           cargo llvm-cov test --lcov --output-path ../../coverage/han-rs-lcov.info
           cargo test -- --format=junit > ../../test-results/han-rs-junit.xml 2>&1 || true
@@ -114,6 +122,7 @@ jobs:
 
       - name: Run han tests with coverage and JUnit output
         working-directory: ./packages/han
+        shell: stoop sh {0}
         run: |
           bun test --coverage --coverage-reporter=lcov --reporter=junit > ../../test-results/han-junit.xml 2>&1 || true
           bun test --coverage --coverage-reporter=lcov || true
@@ -142,6 +151,7 @@ jobs:
 
       - name: Run website unit tests with coverage and JUnit output
         working-directory: ./website
+        shell: stoop sh {0}
         run: |
           bun test --coverage --coverage-reporter=lcov --reporter=junit > ../test-results/website-junit.xml 2>&1 || true
           bun test --coverage --coverage-reporter=lcov
@@ -173,6 +183,7 @@ jobs:
 
       - name: Build browse-client
         working-directory: ./packages/browse-client
+        shell: stoop sh {0}
         run: bun run relay
 
       # Start han browse server for E2E tests
@@ -186,6 +197,8 @@ jobs:
 
       - name: Run browse-client E2E tests with JUnit output
         working-directory: ./packages/browse-client
+        # The browse server was started in an earlier step, so network stays unapproved.
+        shell: stoop sh {0}
         run: |
           bun run bdd:generate || true
           bunx playwright test --reporter=junit > ../test-results/browse-client-junit.xml 2>&1 || true
@@ -196,6 +209,7 @@ jobs:
       # ========================================
       - name: Build website for bundle analysis
         working-directory: ./website
+        shell: stoop sh {0}
         run: bun run build
         continue-on-error: true
 
