@@ -22,6 +22,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Recording is unattested while the shared provider admits PR subjects:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: browse-client
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
@@ -37,26 +44,33 @@ jobs:
           version: latest
 
       - name: Run Biome lint
+        shell: stoop sh {0}
         run: biome lint --files-ignore-unknown=true .
         working-directory: ./packages/browse-client
 
       - name: Relay compiler check
+        shell: stoop sh {0}
         run: bun run relay
         working-directory: ./packages/browse-client
 
       - name: TypeScript type check
+        shell: stoop sh {0}
         run: bun run typecheck
         working-directory: ./packages/browse-client
 
       - name: Unit tests
+        shell: stoop sh {0}
         run: bun run test:unit
         working-directory: ./packages/browse-client
 
       - name: Build check
+        shell: stoop sh {0}
         run: bun run build
         working-directory: ./packages/browse-client
 
       - name: Docker build check
+        # Docker runs outside the trace; the unapproved daemon socket prevents a skip.
+        shell: stoop sh {0}
         run: |
           docker build \
             --build-arg SOURCE_REVISION=${{ github.sha }} \
