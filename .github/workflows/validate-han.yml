@@ -421,6 +421,13 @@ jobs:
         mutation: [untypedRefusal, refusalNotSecurity, anyCodeAsRefusal, securityAsRefusal, causeIgnored, proxyInherited]
     steps:
       - uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: transport-mutations
+          matrix: ${{ toJSON(matrix) }}
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.4"
@@ -429,6 +436,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Build coordinator
         working-directory: packages/han-rs
+        shell: stoop sh {0}
         run: cargo build --locked -p han-coordinator
       - name: Install CLI dependencies
         working-directory: packages/han
@@ -448,6 +456,7 @@ jobs:
           EOF
       - name: Prove transport classification rejects mutation
         working-directory: packages/han
+        shell: stoop sh {0}
         run: bun run scripts/prove-transport-classification-mutations.ts "${{ matrix.mutation }}"
 
   installed-coordinator:
@@ -455,6 +464,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: installed-coordinator
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.4"
@@ -471,16 +486,21 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Build release coordinator
         working-directory: packages/han-rs
+        shell: stoop sh {0}
         run: cargo zigbuild --locked --release --target x86_64-unknown-linux-gnu -p han-coordinator
       - name: Install CLI dependencies
         working-directory: packages/han
         run: bun install --frozen-lockfile
       - name: Compile release CLI
         working-directory: packages/han
+        shell: stoop sh {0}
         run: bun scripts/build-bundle.js bun-linux-x64
       - name: Prove installed release pair
         working-directory: packages/han
-        shell: bash
+        # A later artifact upload consumes evidence written outside the checkout.
+        env:
+          STOOP_FULL: "1"
+        shell: stoop sh {0}
         run: |
           bun run scripts/prove-installed-coordinator.ts \
             --cli "$GITHUB_WORKSPACE/packages/han/dist/binaries/han-linux-x64" \
@@ -507,6 +527,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: browser-transport
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.4"
@@ -515,6 +541,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Build coordinator
         working-directory: packages/han-rs
+        shell: stoop sh {0}
         run: cargo build --locked --release -p han-coordinator
       - name: Install Han dependencies
         working-directory: packages/han
@@ -540,6 +567,7 @@ jobs:
         run: bunx playwright install --with-deps chromium
       - name: Prove real browser transport and subscriptions
         working-directory: packages/browse-client
+        shell: stoop sh {0}
         run: bunx playwright test --config playwright.transport.config.ts
       - name: Record sanitized proof result
         shell: bash
@@ -750,6 +778,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Windows has no stoop release binary; Linux and macOS use the action.
+      # Recording is unattested: https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        if: runner.os != 'Windows'
+        with:
+          scope: legacy-containment
+          matrix: ${{ toJSON(matrix) }}
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -776,5 +812,6 @@ jobs:
           echo "HAN_INSTALLED_BIN=${{ github.workspace }}/bin/han${suffix}" >> $GITHUB_ENV
 
       - name: Prove Legacy Containment
-        shell: bash
+        # Windows runs directly because no Windows release binary is available.
+        shell: ${{ runner.os == 'Windows' && 'bash' || 'stoop sh {0}' }}
         run: bun packages/han/scripts/release-proof/prove-legacy-containment.ts
