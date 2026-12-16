@@ -24,7 +24,7 @@ jobs:
       # Recording is unattested while the shared provider admits PR subjects:
       # https://github.com/TheBushidoCollective/han/issues/137
       # https://github.com/jwaldrip/stoop/issues/426
-      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
         with:
           scope: website-test
 
