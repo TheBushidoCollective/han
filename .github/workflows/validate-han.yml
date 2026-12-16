@@ -265,7 +265,7 @@ jobs:
       # Unattested until shared provider trust is narrowed:
       # https://github.com/TheBushidoCollective/han/issues/137
       # https://github.com/jwaldrip/stoop/issues/426
-      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
         with:
           scope: gateway-comparison
           matrix: ${{ toJSON(matrix) }}
@@ -320,7 +320,7 @@ jobs:
       # Unattested until shared provider trust is narrowed:
       # https://github.com/TheBushidoCollective/han/issues/137
       # https://github.com/jwaldrip/stoop/issues/426
-      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
         with:
           scope: pid-mutations
           matrix: ${{ toJSON(matrix) }}
@@ -350,7 +350,7 @@ jobs:
       # Unattested until shared provider trust is narrowed:
       # https://github.com/TheBushidoCollective/han/issues/137
       # https://github.com/jwaldrip/stoop/issues/426
-      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
         with:
           scope: supervisor-integration
       - uses: oven-sh/setup-bun@v2
@@ -424,7 +424,7 @@ jobs:
       # Unattested until shared provider trust is narrowed:
       # https://github.com/TheBushidoCollective/han/issues/137
       # https://github.com/jwaldrip/stoop/issues/426
-      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
         with:
           scope: transport-mutations
           matrix: ${{ toJSON(matrix) }}
@@ -467,7 +467,7 @@ jobs:
       # Unattested until shared provider trust is narrowed:
       # https://github.com/TheBushidoCollective/han/issues/137
       # https://github.com/jwaldrip/stoop/issues/426
-      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
         with:
           scope: installed-coordinator
       - uses: oven-sh/setup-bun@v2
@@ -530,7 +530,7 @@ jobs:
       # Unattested until shared provider trust is narrowed:
       # https://github.com/TheBushidoCollective/han/issues/137
       # https://github.com/jwaldrip/stoop/issues/426
-      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
         with:
           scope: browser-transport
       - uses: oven-sh/setup-bun@v2
@@ -593,7 +593,7 @@ jobs:
       # Unattested until shared provider trust is narrowed:
       # https://github.com/TheBushidoCollective/han/issues/137
       # https://github.com/jwaldrip/stoop/issues/426
-      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
         with:
           scope: han-validation
 
@@ -679,7 +679,7 @@ jobs:
       # Unattested until shared provider trust is narrowed:
       # https://github.com/TheBushidoCollective/han/issues/137
       # https://github.com/jwaldrip/stoop/issues/426
-      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
         with:
           scope: root-biome
 
@@ -703,7 +703,7 @@ jobs:
       # Unattested until shared provider trust is narrowed:
       # https://github.com/TheBushidoCollective/han/issues/137
       # https://github.com/jwaldrip/stoop/issues/426
-      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
         with:
           scope: deploy-scripts
 
@@ -729,7 +729,7 @@ jobs:
       # Unattested until shared provider trust is narrowed:
       # https://github.com/TheBushidoCollective/han/issues/137
       # https://github.com/jwaldrip/stoop/issues/426
-      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
         with:
           scope: release-test-gate
 
@@ -781,7 +781,7 @@ jobs:
       # Windows has no stoop release binary; Linux and macOS use the action.
       # Recording is unattested: https://github.com/TheBushidoCollective/han/issues/137
       # https://github.com/jwaldrip/stoop/issues/426
-      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
         if: runner.os != 'Windows'
         with:
           scope: legacy-containment
