@@ -27,6 +27,7 @@ on:
 
 jobs:
   windows-native-primitives:
+    # Stoop has no Windows release binary; these checks run directly.
     runs-on: windows-latest
     timeout-minutes: 75
     steps:
@@ -261,6 +262,13 @@ jobs:
         bun: ["1.2.23", "1.4.4"]
     steps:
       - uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          scope: gateway-comparison
+          matrix: ${{ toJSON(matrix) }}
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ matrix.bun }}
@@ -284,7 +292,7 @@ jobs:
         working-directory: packages/han
         env:
           EXPECT_OLD_FAILURE: ${{ matrix.bun == '1.2.23' }}
-        shell: bash
+        shell: stoop sh {0}
         run: |
           set -o pipefail
           bun --version
@@ -309,6 +317,13 @@ jobs:
         mutation: [emptyPublication, unguardedPid, recursiveReclaim, ageSteal, staleRelease, probeFailure, exhaustion]
     steps:
       - uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          scope: pid-mutations
+          matrix: ${{ toJSON(matrix) }}
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.4"
@@ -317,12 +332,14 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Build native coordinator
         working-directory: packages/han-rs
+        shell: stoop sh {0}
         run: cargo build --locked -p han-coordinator
       - name: Install dependencies
         working-directory: packages/han
         run: bun install --frozen-lockfile
       - name: Prove ownership guard rejects mutation
         working-directory: packages/han
+        shell: stoop sh {0}
         run: bun run scripts/prove-pid-claims.ts "${{ matrix.mutation }}"
 
   supervisor-integration:
@@ -330,6 +347,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          scope: supervisor-integration
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.4"
@@ -338,12 +361,15 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Build coordinator
         working-directory: packages/han-rs
+        shell: stoop sh {0}
         run: cargo build --locked -p han-coordinator
       - name: Test coordinator
         working-directory: packages/han-rs
+        shell: stoop sh {0}
         run: cargo test --locked -p han-coordinator
       - name: Test indexer pagination
         working-directory: packages/han-rs
+        shell: stoop sh {0}
         run: cargo test --locked -p han-indexer test_read_page_unbounded_from_nonzero_offset
       - name: Install CLI dependencies
         working-directory: packages/han
@@ -363,22 +389,27 @@ jobs:
           EOF
       - name: Prove transport classification
         working-directory: packages/han
+        shell: stoop sh {0}
         run: bun run scripts/prove-transport-classification.ts
       - name: Prove transport classification with proxy environment
         working-directory: packages/han
         env:
           HTTPS_PROXY: "http://127.0.0.1:9"
+        shell: stoop sh {0}
         run: bun run scripts/prove-transport-classification.ts
       - name: Prove supervisor crash recovery and replacement isolation
         working-directory: packages/han
+        shell: stoop sh {0}
         run: bun run scripts/prove-supervisor.ts
       - name: Build feature-enabled startup barrier coordinator
         working-directory: packages/han-rs
+        shell: stoop sh {0}
         run: cargo build --locked -p han-coordinator --features proof-startup-barrier
       - name: Prove Linux fixed-port startup barrier
         working-directory: packages/han
         env:
           HAN_PROOF_BARRIER_ONLY: "1"
+        shell: stoop sh {0}
         run: bun run scripts/prove-supervisor.ts
 
   transport-classification-mutations:
@@ -390,6 +421,13 @@ jobs:
         mutation: [untypedRefusal, refusalNotSecurity, anyCodeAsRefusal, securityAsRefusal, causeIgnored, proxyInherited]
     steps:
       - uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          scope: transport-mutations
+          matrix: ${{ toJSON(matrix) }}
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.4"
@@ -398,6 +436,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Build coordinator
         working-directory: packages/han-rs
+        shell: stoop sh {0}
         run: cargo build --locked -p han-coordinator
       - name: Install CLI dependencies
         working-directory: packages/han
@@ -417,6 +456,7 @@ jobs:
           EOF
       - name: Prove transport classification rejects mutation
         working-directory: packages/han
+        shell: stoop sh {0}
         run: bun run scripts/prove-transport-classification-mutations.ts "${{ matrix.mutation }}"
 
   installed-coordinator:
@@ -424,6 +464,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          scope: installed-coordinator
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.4"
@@ -440,16 +486,21 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Build release coordinator
         working-directory: packages/han-rs
+        shell: stoop sh {0}
         run: cargo zigbuild --locked --release --target x86_64-unknown-linux-gnu -p han-coordinator
       - name: Install CLI dependencies
         working-directory: packages/han
         run: bun install --frozen-lockfile
       - name: Compile release CLI
         working-directory: packages/han
+        shell: stoop sh {0}
         run: bun scripts/build-bundle.js bun-linux-x64
       - name: Prove installed release pair
         working-directory: packages/han
-        shell: bash
+        # A later artifact upload consumes evidence written outside the checkout.
+        env:
+          STOOP_FULL: "1"
+        shell: stoop sh {0}
         run: |
           bun run scripts/prove-installed-coordinator.ts \
             --cli "$GITHUB_WORKSPACE/packages/han/dist/binaries/han-linux-x64" \
@@ -476,6 +527,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          scope: browser-transport
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.4"
@@ -484,6 +541,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Build coordinator
         working-directory: packages/han-rs
+        shell: stoop sh {0}
         run: cargo build --locked --release -p han-coordinator
       - name: Install Han dependencies
         working-directory: packages/han
@@ -509,6 +567,7 @@ jobs:
         run: bunx playwright install --with-deps chromium
       - name: Prove real browser transport and subscriptions
         working-directory: packages/browse-client
+        shell: stoop sh {0}
         run: bunx playwright test --config playwright.transport.config.ts
       - name: Record sanitized proof result
         shell: bash
@@ -531,6 +590,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          scope: han-validation
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -541,6 +606,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Build native coordinator
         working-directory: packages/han-rs
+        shell: stoop sh {0}
         run: cargo build --locked -p han-coordinator
 
       - name: Install dependencies
@@ -548,6 +614,7 @@ jobs:
         working-directory: ./packages/han
 
       - name: Run Biome lint
+        shell: stoop sh {0}
         run: ./node_modules/.bin/biome lint --files-ignore-unknown=true .
         working-directory: ./packages/han
 
@@ -570,18 +637,22 @@ jobs:
           EOF
 
       - name: TypeScript type check
+        shell: stoop sh {0}
         run: bun run tsc --noEmit
         working-directory: ./packages/han
 
       - name: Exercise supervisor PID ownership
+        shell: stoop sh {0}
         run: bun test test/coordinator-pid-claim.test.ts
         working-directory: ./packages/han
 
       - name: Run tests
+        shell: stoop sh {0}
         run: bun test --bail
         working-directory: ./packages/han
 
       - name: Generate coverage report
+        shell: stoop sh {0}
         run: timeout 120 bun test --coverage --coverage-reporter=lcov --coverage-dir=coverage
         working-directory: ./packages/han
 
@@ -605,6 +676,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          scope: root-biome
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -612,6 +689,7 @@ jobs:
           node-version: "22"
 
       - name: Run root Biome check
+        shell: stoop sh {0}
         run: npx -y @biomejs/biome check --error-on-warnings .
 
   deploy-scripts:
@@ -622,13 +700,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          scope: deploy-scripts
+
+      # Installing a system package is setup and must run before ShellCheck.
+      - name: Install ShellCheck if needed
+        run: which shellcheck || (sudo apt-get update && sudo apt-get install -y shellcheck)
 
       - name: Run ShellCheck
-        run: |
-          which shellcheck || (sudo apt-get update && sudo apt-get install -y shellcheck)
-          shellcheck deploy/scripts/backup.sh deploy/scripts/restore.sh
+        shell: stoop sh {0}
+        run: shellcheck deploy/scripts/backup.sh deploy/scripts/restore.sh
 
       - name: Run isolated backup and restore fixture tests
+        shell: stoop sh {0}
         run: bash deploy/scripts/test-backup-restore.sh
 
   release-test-gate:
@@ -638,11 +726,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Unattested until shared provider trust is narrowed:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          scope: release-test-gate
 
       - name: Setup toolchain
         uses: ./.github/actions/setup-han-toolchain
 
       - name: Run release test gate
+        shell: stoop sh {0}
         run: ./.github/scripts/release-test-gate.sh
 
   pr-release-build:
@@ -683,6 +778,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Windows has no stoop release binary; Linux and macOS use the action.
+      # Recording is unattested: https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        if: runner.os != 'Windows'
+        with:
+          scope: legacy-containment
+          matrix: ${{ toJSON(matrix) }}
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -709,5 +812,6 @@ jobs:
           echo "HAN_INSTALLED_BIN=${{ github.workspace }}/bin/han${suffix}" >> $GITHUB_ENV
 
       - name: Prove Legacy Containment
-        shell: bash
+        # Windows runs directly because no Windows release binary is available.
+        shell: ${{ matrix.os == 'windows-latest' && 'bash' || 'stoop sh {0}' }}
         run: bun packages/han/scripts/release-proof/prove-legacy-containment.ts

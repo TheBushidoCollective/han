@@ -30,6 +30,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Recording is unattested while the shared provider admits PR subjects:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          scope: validate-plugins
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
@@ -56,6 +63,7 @@ jobs:
 
       - name: Check generated hooks.json is up to date
         working-directory: ./packages/han
+        shell: stoop sh {0}
         run: |
           if ! bun run lib/main.ts plugin generate-hooks --all --check; then
             echo "::error::One or more hooks/hooks.json files are stale. Run 'han plugin generate-hooks --all' and commit the result."
@@ -63,9 +71,13 @@ jobs:
           fi
 
       - name: Prove Kanban skill discovery in an isolated consumer
+        # The fixture symlinks a temp marketplace back into the checkout; under
+        # stoop it discovers zero skills instead of one. Keep this check running:
+        # https://github.com/jwaldrip/stoop/issues/429
         run: bun plugins/patterns/kanban/test/consumer.ts
 
       - name: Validate plugins
+        shell: stoop sh {0}
         run: |
           han_cli="$PWD/packages/han/lib/main.ts"
 

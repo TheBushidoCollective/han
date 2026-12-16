@@ -22,6 +22,12 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
+      # Recording is unattested while the shared provider admits PR subjects:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          scope: domain-output
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.2'
@@ -33,6 +39,7 @@ jobs:
         run: bun run playwright install --with-deps chromium
       - name: Build website
         working-directory: website
+        shell: stoop sh {0}
         run: bun run build
       - name: Serve website
         working-directory: website
@@ -47,6 +54,8 @@ jobs:
         working-directory: website
         env:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        # The website is served by an earlier step.
+        shell: stoop sh {0}
         run: bun run scripts/prove-domain.ts
       - name: Preserve footer screenshot
         if: always()

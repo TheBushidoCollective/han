@@ -30,6 +30,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # Recording is unattested while the shared provider admits PR subjects:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          scope: bootstrap-policy
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
@@ -42,6 +48,7 @@ jobs:
       - name: Bootstrap plan and guarded execution tests
         env:
           PYTHONPATH: deploy/firebase/test
+        shell: stoop sh {0}
         run: |
           python3 -B -m unittest -v \
             test_bootstrap.PlanMode test_bootstrap.FirstRun \
@@ -50,8 +57,10 @@ jobs:
             test_bootstrap.DatabasePasswordSequence test_bootstrap.CloudSdkFileLoggingIsOff \
             test_bootstrap.CiOnly test_bootstrap.OwnerCaller test_bootstrap.StateBucketIsOurs
       - name: Authenticate auto-fix sources
+        shell: stoop sh {0}
         run: python3 -B -m unittest discover -s deploy/firebase/test -p test_auto_fix_security.py -v
       - name: Authenticate failure-analysis sources and retries
+        shell: stoop sh {0}
         run: python3 -B -m unittest discover -s deploy/firebase/test -p test_failure_analysis_security.py -v
       - name: Publish bootstrap plan for review
         run: python3 -I -B deploy/firebase/bootstrap/bootstrap.py --plan-file bootstrap-plan.txt

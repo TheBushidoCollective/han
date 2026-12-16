@@ -21,6 +21,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # Recording is unattested while the shared provider admits PR subjects:
+      # https://github.com/TheBushidoCollective/han/issues/137
+      # https://github.com/jwaldrip/stoop/issues/426
+      - uses: jwaldrip/stoop@fa95fd8daf56ee4ce8a46ba8b9eb71eb43e8dfa3 # v0.17.1
+        with:
+          scope: website-test
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
@@ -36,10 +43,12 @@ jobs:
 
       - name: Run unit tests
         working-directory: website
+        shell: stoop sh {0}
         run: bun test
 
       - name: Build website
         working-directory: website
+        shell: stoop sh {0}
         run: bun run build
 
       - name: Serve static site in background
@@ -50,6 +59,8 @@ jobs:
 
       - name: Run E2E tests
         working-directory: website
+        # The server is started in an earlier step, so network access stays unapproved.
+        shell: stoop sh {0}
         run: bun run test:bdd
 
       - name: Upload test results
