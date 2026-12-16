@@ -15,7 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          # The pinned Playwright version does not support ubuntu-26.04.
+          - os: ubuntu-24.04
             artifact: han-linux-x64
             binary_name: han-linux-x64
             coordinator_binary: han-coordinator-linux-x64
