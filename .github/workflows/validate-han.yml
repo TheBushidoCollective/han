@@ -523,7 +523,8 @@ jobs:
           if-no-files-found: error
 
   browser-transport:
-    runs-on: ubuntu-latest
+    # The pinned Playwright version does not support ubuntu-26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -690,7 +691,7 @@ jobs:
 
       - name: Run root Biome check
         shell: stoop sh {0}
-        run: npx -y @biomejs/biome check --error-on-warnings .
+        run: npx -y @biomejs/biome@2.3.7 check --error-on-warnings .
 
   deploy-scripts:
     name: Validate Deploy Scripts
