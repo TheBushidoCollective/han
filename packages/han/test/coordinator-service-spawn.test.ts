@@ -8,15 +8,20 @@
 import {
   afterAll,
   afterEach,
+  beforeAll,
   beforeEach,
   describe,
   expect,
   mock,
   test,
 } from 'bun:test';
-import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join } from 'node:path';
 import { Code, ConnectError } from '@connectrpc/connect';
-import { getHanDataDir } from '../lib/config/claude-settings.ts';
+import {
+  getHanDataDir,
+  resetHanDataDir,
+} from '../lib/config/claude-settings.ts';
 import { realGrpcClient } from './setup.ts';
 
 // ============================================================================
@@ -103,12 +108,17 @@ mock.module('../lib/coordinator/recovery-runtime.ts', () => ({
   posixPrepare: () => {},
 }));
 
-// existsSync returns true so findCoordinatorBinary "finds" a binary path.
-// Spread the real fs module (captured before this call) so the spawn
-// guard's own mkdirSync/readFileSync/writeFileSync/unlinkSync still hit
-// the real, test-temp-dir-scoped filesystem — only existsSync is stubbed.
+// Only pretend the coordinator binary exists. Other filesystem checks,
+// including descriptor security checks, must observe the real filesystem.
 const realFs = require('node:fs');
-mock.module('node:fs', () => ({ ...realFs, existsSync: () => true }));
+mock.module('node:fs', () => ({
+  ...realFs,
+  existsSync: (path: Parameters<typeof realFs.existsSync>[0]) =>
+    typeof path === 'string' &&
+    /^han-coordinator(?:\.exe)?$/.test(basename(path))
+      ? true
+      : realFs.existsSync(path),
+}));
 
 // Bun.spawn is a real global, not a module import, so mock.module can't
 // intercept it. A dev machine that has actually installed han (this repo's
@@ -128,6 +138,16 @@ Bun.spawn = mockBunSpawn as unknown as typeof Bun.spawn;
 process.env.HAN_COORDINATOR_HEALTH_BUDGET_MS = '50';
 
 const cs = await import('../lib/services/coordinator-service.ts');
+
+let testDataDir: string;
+let previousDataDir: string | undefined;
+
+beforeAll(() => {
+  previousDataDir = process.env.HAN_DATA_DIR;
+  testDataDir = realFs.mkdtempSync(join(tmpdir(), 'han-coordinator-spawn-'));
+  process.env.HAN_DATA_DIR = testDataDir;
+  resetHanDataDir();
+});
 
 let consoleOutput: string[] = [];
 let originalLog: typeof console.log;
@@ -184,6 +204,10 @@ afterAll(() => {
     readCoordinatorDescriptor: readActualDescriptor,
   }));
   Bun.spawn = originalBunSpawn;
+  if (previousDataDir === undefined) delete process.env.HAN_DATA_DIR;
+  else process.env.HAN_DATA_DIR = previousDataDir;
+  resetHanDataDir();
+  realFs.rmSync(testDataDir, { recursive: true, force: true });
 });
 
 // ============================================================================
@@ -656,19 +680,19 @@ describe('stopCoordinatorService ownership', () => {
     expect(child.kill).not.toHaveBeenCalled();
   });
 
-  test.each([Code.Unauthenticated, Code.PermissionDenied])(
-    'authentication RPC error %s does not trigger a kill',
-    async (code) => {
-      mockHealth.mockResolvedValueOnce(false);
-      mockHealth.mockResolvedValue(true);
-      const child = { pid: 4242, exitCode: null, unref: mock(), kill: mock() };
-      mockBunSpawn.mockImplementationOnce(() => child as never);
-      await cs.startCoordinatorService();
-      mockShutdown.mockRejectedValueOnce(new ConnectError('refused', code));
-      await expect(cs.stopCoordinatorService()).rejects.toThrow('refused');
-      expect(child.kill).not.toHaveBeenCalled();
-    }
-  );
+  test.each([
+    Code.Unauthenticated,
+    Code.PermissionDenied,
+  ])('authentication RPC error %s does not trigger a kill', async (code) => {
+    mockHealth.mockResolvedValueOnce(false);
+    mockHealth.mockResolvedValue(true);
+    const child = { pid: 4242, exitCode: null, unref: mock(), kill: mock() };
+    mockBunSpawn.mockImplementationOnce(() => child as never);
+    await cs.startCoordinatorService();
+    mockShutdown.mockRejectedValueOnce(new ConnectError('refused', code));
+    await expect(cs.stopCoordinatorService()).rejects.toThrow('refused');
+    expect(child.kill).not.toHaveBeenCalled();
+  });
 
   test('live child ownership survives authentication failure, allowing shutdown retry', async () => {
     mockHealth.mockResolvedValueOnce(false);
@@ -830,7 +854,7 @@ describe('stopCoordinatorService ownership', () => {
       `coordinator.stopping.${supervisor.nonce}.${supervisor.generationId}.json`
     );
     mockHealth.mockImplementationOnce(() => {
-      realFs.mkdirSync(dirname(intentPath), { recursive: true });
+      realFs.mkdirSync(dirname(intentPath), { recursive: true, mode: 0o700 });
       realFs.writeFileSync(
         intentPath,
         JSON.stringify({

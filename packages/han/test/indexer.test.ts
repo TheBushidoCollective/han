@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { resetHanDataDir } from '../lib/config/claude-settings.ts';
 
 describe('memory indexer', () => {
   let testDir: string;
@@ -22,6 +23,7 @@ describe('memory indexer', () => {
     // Isolate tests from user's real config
     process.env.HOME = testDir;
     process.env.CLAUDE_CONFIG_DIR = join(testDir, '.claude');
+    resetHanDataDir();
   });
 
   afterEach(() => {
@@ -34,6 +36,7 @@ describe('memory indexer', () => {
     } else {
       delete process.env.CLAUDE_CONFIG_DIR;
     }
+    resetHanDataDir();
 
     try {
       rmSync(testDir, { recursive: true, force: true });
