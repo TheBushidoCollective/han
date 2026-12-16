@@ -8,15 +8,15 @@
 import {
   afterAll,
   afterEach,
-  beforeEach,
   beforeAll,
+  beforeEach,
   describe,
   expect,
   mock,
   test,
 } from 'bun:test';
-import { basename, dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { basename, dirname, join } from 'node:path';
 import { Code, ConnectError } from '@connectrpc/connect';
 import {
   getHanDataDir,
