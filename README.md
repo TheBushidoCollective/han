@@ -1,5 +1,6 @@
 # Han
 
+[![Net CI time saved in this repository over the last 30 days](https://metrics.stoop.build/b/4ayoqlzwqarsse3yaj6bjpjlvv.svg)](https://stoop.build/docs/privacy.html#totals)
 [![GitHub Release](https://img.shields.io/github/v/release/thebushidocollective/han)](https://github.com/thebushidocollective/han/releases)
 [![codecov](https://codecov.io/gh/thebushidocollective/han/graph/badge.svg)](https://codecov.io/gh/thebushidocollective/han)
 
