@@ -812,6 +812,10 @@ jobs:
           echo "HAN_INSTALLED_BIN=${{ github.workspace }}/bin/han${suffix}" >> $GITHUB_ENV
 
       - name: Prove Legacy Containment
-        # Windows runs directly because no Windows release binary is available.
-        shell: ${{ matrix.os == 'windows-latest' && 'bash' || 'stoop sh {0}' }}
+        if: runner.os != 'Windows'
+        shell: stoop sh {0}
+        run: bun packages/han/scripts/release-proof/prove-legacy-containment.ts
+      - name: Prove Legacy Containment on Windows
+        if: runner.os == 'Windows'
+        shell: bash
         run: bun packages/han/scripts/release-proof/prove-legacy-containment.ts

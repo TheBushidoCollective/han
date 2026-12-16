@@ -101,45 +101,71 @@ jobs:
           bunx playwright install --with-deps chromium
 
       - name: 1. Prove Installer
-        shell: ${{ matrix.os == 'windows-latest' && 'bash' || 'stoop sh {0}' }}
-        run: |
-          bun packages/han/scripts/release-proof/prove-installer.ts
+        if: runner.os != 'Windows'
+        shell: stoop sh {0}
+        run: bun packages/han/scripts/release-proof/prove-installer.ts
+      - name: 1. Prove Installer on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: bun packages/han/scripts/release-proof/prove-installer.ts
 
       - name: 2. Prove Installed Coordinator
-        shell: ${{ matrix.os == 'windows-latest' && 'bash' || 'stoop sh {0}' }}
+        if: runner.os != 'Windows'
+        shell: stoop sh {0}
         run: |
-          if [[ "${{ matrix.os }}" == *windows* ]]; then
-            bun packages/han/scripts/prove-installed-windows-coordinator.ts "artifacts/${{ matrix.binary_name }}" "artifacts/${{ matrix.coordinator_binary }}"
-          else
-            mkdir -p "$RUNNER_TEMP/evidence"
-            bun packages/han/scripts/prove-installed-coordinator.ts \
-              --cli "${{ github.workspace }}/artifacts/${{ matrix.binary_name }}" \
-              --coordinator "${{ github.workspace }}/artifacts/${{ matrix.coordinator_binary }}" \
-              --bun-version 1.4.4 \
-              --bun-revision "$(bun -p 'Bun.revision')" \
-              --evidence-dir "$RUNNER_TEMP/evidence"
-          fi
+          mkdir -p "$RUNNER_TEMP/evidence"
+          bun packages/han/scripts/prove-installed-coordinator.ts \
+            --cli "${{ github.workspace }}/artifacts/${{ matrix.binary_name }}" \
+            --coordinator "${{ github.workspace }}/artifacts/${{ matrix.coordinator_binary }}" \
+            --bun-version 1.4.4 \
+            --bun-revision "$(bun -p 'Bun.revision')" \
+            --evidence-dir "$RUNNER_TEMP/evidence"
+      - name: 2. Prove Installed Coordinator on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: bun packages/han/scripts/prove-installed-windows-coordinator.ts "artifacts/${{ matrix.binary_name }}" "artifacts/${{ matrix.coordinator_binary }}"
 
       - name: 3. Prove Installed Hooks
-        shell: ${{ matrix.os == 'windows-latest' && 'bash' || 'stoop sh {0}' }}
+        if: runner.os != 'Windows'
+        shell: stoop sh {0}
         env:
           HAN_INSTALLED_BIN: ${{ github.workspace }}/artifacts/${{ matrix.binary_name }}
-        run: |
-          bun packages/han/scripts/release-proof/prove-installed-hooks.ts
+        run: bun packages/han/scripts/release-proof/prove-installed-hooks.ts
+      - name: 3. Prove Installed Hooks on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          HAN_INSTALLED_BIN: ${{ github.workspace }}/artifacts/${{ matrix.binary_name }}
+        run: bun packages/han/scripts/release-proof/prove-installed-hooks.ts
 
       - name: 4. Browser Transport against Installed Binary
-        shell: ${{ matrix.os == 'windows-latest' && 'bash' || 'stoop sh {0}' }}
+        if: runner.os != 'Windows'
+        shell: stoop sh {0}
+        run: |
+          INSTALLED_CLI="${{ github.workspace }}/artifacts/${{ matrix.binary_name }}"
+          INSTALLED_COORD="${{ github.workspace }}/artifacts/${{ matrix.coordinator_binary }}"
+          cd packages/browse-client
+          HAN_TRANSPORT_CLI="$INSTALLED_CLI" HAN_TRANSPORT_COORDINATOR="$INSTALLED_COORD" bunx playwright test --config playwright.transport.config.ts
+      - name: 4. Browser Transport against Installed Binary on Windows
+        if: runner.os == 'Windows'
+        shell: bash
         run: |
           INSTALLED_CLI="${{ github.workspace }}/artifacts/${{ matrix.binary_name }}"
           INSTALLED_COORD="${{ github.workspace }}/artifacts/${{ matrix.coordinator_binary }}"
           cd packages/browse-client
           HAN_TRANSPORT_CLI="$INSTALLED_CLI" HAN_TRANSPORT_COORDINATOR="$INSTALLED_COORD" bunx playwright test --config playwright.transport.config.ts
       - name: 5. Prove Legacy Upgrade
-        shell: ${{ matrix.os == 'windows-latest' && 'bash' || 'stoop sh {0}' }}
+        if: runner.os != 'Windows'
+        shell: stoop sh {0}
         env:
           HAN_INSTALLED_BIN: ${{ github.workspace }}/artifacts/${{ matrix.binary_name }}
-        run: |
-          bun packages/han/scripts/release-proof/prove-legacy-upgrade.ts
+        run: bun packages/han/scripts/release-proof/prove-legacy-upgrade.ts
+      - name: 5. Prove Legacy Upgrade on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          HAN_INSTALLED_BIN: ${{ github.workspace }}/artifacts/${{ matrix.binary_name }}
+        run: bun packages/han/scripts/release-proof/prove-legacy-upgrade.ts
 
       - name: 6. Leak Check
         shell: bash
