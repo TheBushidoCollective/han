@@ -26,7 +26,7 @@ jobs:
       # Recording is unattested while the shared provider admits PR subjects:
       # https://github.com/TheBushidoCollective/han/issues/137
       # https://github.com/jwaldrip/stoop/issues/426
-      - uses: jwaldrip/stoop@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
+      - uses: jwaldrip/stoop@v0
         with:
           scope: domain-output
       - uses: oven-sh/setup-bun@v2

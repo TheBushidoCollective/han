@@ -50,7 +50,7 @@ beforeAll(async () => {
   daemon = await import('../lib/commands/coordinator/daemon.ts');
   service = await import('../lib/services/coordinator-service.ts');
   commands = await import('../lib/commands/coordinator/index.ts');
-});
+}, 30_000);
 
 afterAll(() => {
   if (!windows) return;

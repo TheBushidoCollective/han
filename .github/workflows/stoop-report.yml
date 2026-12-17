@@ -25,4 +25,4 @@ jobs:
       actions: read    # list the CI run's jobs and read their logs
       id-token: write  # tokens for metrics.stoop.build only; this job runs no pull request code
     steps:
-      - uses: jwaldrip/stoop/report@a1d92c30808106ded53e4ab19465766fa5f3d659 # v0.18.0
+      - uses: jwaldrip/stoop/report@v0
