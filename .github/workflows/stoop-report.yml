@@ -26,3 +26,22 @@ jobs:
       id-token: write  # tokens for metrics.stoop.build only; this job runs no pull request code
     steps:
       - uses: jwaldrip/stoop/report@v0
+
+  # stoop: exempt -- each completed attempt needs its own report; never run source code here
+  history:
+    name: Stoop CI report
+    if: >-
+      github.event.workflow_run.repository.id == github.event.repository.id &&
+      github.event.workflow_run.head_repository.id == github.event.repository.id &&
+      contains(fromJSON('["push","pull_request","merge_group","schedule","workflow_dispatch"]'), github.event.workflow_run.event)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    steps:
+      - uses: jwaldrip/stoop/ci-report@v0
+        with:
+          retention-days: '1'
+          publish: ${{ vars.STOOP_HISTORY_ENABLED == 'true' && 'public' || 'off' }}
